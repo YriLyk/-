@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лабораторная работа: масса тела (самостоятельная)</title>
+<style>
+:root{color-scheme:light;--bg:#f3f7f9;--grid:#d6e3ea;--card:#fff;--tx:#17252e;--mut:#5a6c77;--ac:#0b5d7a;--on:#fff;--ok:#1f7a4d;--bad:#b3261e;--ln:#b9ccd6;--beam:#9a6b22;--chip:#e3eef3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a20;--grid:#1a2a33;--card:#16242c;--tx:#e6eef2;--mut:#93a8b4;--ac:#6cc4e3;--on:#0f1a20;--ok:#62d19a;--bad:#ff8f86;--ln:#33505e;--beam:#d9a55a;--chip:#213742}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a20;--grid:#1a2a33;--card:#16242c;--tx:#e6eef2;--mut:#93a8b4;--ac:#6cc4e3;--on:#0f1a20;--ok:#62d19a;--bad:#ff8f86;--ln:#33505e;--beam:#d9a55a;--chip:#213742}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--tx);font:var(--fs,16px)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:800px;margin:0 auto;padding:16px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0 0 8px}
+h1{font-size:1.55rem;line-height:1.25}h2{font-size:1.15rem}
+.sub{color:var(--mut);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-left:5px solid var(--ac);padding:14px 16px;margin:14px 0}
+.card p{margin:6px 0}ol{margin:6px 0;padding-left:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button{font:inherit;border:1px solid var(--ln);background:var(--chip);color:var(--tx);padding:8px 14px;min-height:42px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.sel,button.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}
+button.w{border-radius:50%;width:56px;height:56px;padding:0;font-weight:700}
+svg{width:100%;height:auto;display:block}
+.beam{fill:var(--beam)}.fix{stroke:var(--tx);fill:none;stroke-width:3}.bs{fill:var(--tx)}
+.str{stroke:var(--mut);stroke-width:2}.pan{fill:var(--tx)}
+.wg{cursor:pointer}.wg rect{fill:var(--beam);stroke:var(--tx);stroke-width:1}.wg text{fill:var(--on);font-size:9px;text-anchor:middle;font-weight:700}
+#st,.fb{font-weight:600;min-height:1.5em}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left}th{background:var(--chip)}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--ln);background:var(--card);color:var(--tx);max-width:100%}
+input{width:7em}input.nm{width:min(100%,22em)}
+.q{margin:12px 0}.grade{font:700 4rem/1 Georgia,serif;color:var(--ac)}
+.qr{background:#fff;padding:12px;display:inline-block}.qr svg{width:220px;height:220px}
+details{margin:8px 0;border:1px solid var(--ln);padding:8px 12px;background:var(--card)}summary{cursor:pointer;font-weight:600}
+</style></head>
+<body><main>
+<h1>Лабораторная работа: измерение массы тела на рычажных весах</h1>
+<p class="sub">Физика, 7 класс. Самостоятельная работа: оценка выставляется в конце.</p>
+<section class="card"><h2>Фамилия и имя</h2><input class="nm" id="nm" autocomplete="off"></section>
+<section class="card"><h2>Цель, оборудование, правила</h2>
+<p><b>Цель:</b> научиться определять массу тела с помощью рычажных весов и гирь.</p>
+<p><b>Оборудование:</b> весы, набор гирь (100, 50, 20, 20, 10, 5, 2, 2, 1 г), три тела.</p>
+<ol><li>Тело кладут на левую чашку, гири на правую.</li><li>Гири подбирают от большей к меньшей.</li><li>Весы уравновешены, когда коромысло горизонтально.</li><li>Масса тела равна сумме масс гирь.</li></ol></section>
+<section class="card"><h2>1. Взвесьте каждое тело</h2>
+<p>Выберите тело и подберите гири. Нажмите на гирю на чашке, чтобы убрать её.</p>
+<div class="row" id="bodies"></div>
+<svg viewBox="0 0 600 290" role="img" aria-label="Рычажные весы">
+<line class="fix" x1="300" y1="90" x2="300" y2="262"/><rect class="bs" x="225" y="262" width="150" height="14" rx="3"/>
+<line class="fix" x1="291" y1="50" x2="291" y2="62"/><line class="fix" x1="309" y1="50" x2="309" y2="62"/>
+<g id="beam"><rect class="beam" x="100" y="86" width="400" height="8" rx="4"/><line class="fix" x1="300" y1="90" x2="300" y2="58"/></g>
+<circle class="bs" cx="300" cy="90" r="7"/>
+<g id="pl"><line class="str" x1="0" y1="0" x2="-48" y2="100"/><line class="str" x1="0" y1="0" x2="48" y2="100"/><rect class="pan" x="-56" y="100" width="112" height="6" rx="3"/><text id="body" x="0" y="96" font-size="40" text-anchor="middle"></text></g>
+<g id="pr"><line class="str" x1="0" y1="0" x2="-48" y2="100"/><line class="str" x1="0" y1="0" x2="48" y2="100"/><rect class="pan" x="-56" y="100" width="112" height="6" rx="3"/><g id="wts"></g></g>
+</svg>
+<div id="st" class="mut" aria-live="polite">Выберите тело, чтобы начать.</div>
+<p class="mut">Гири:</p><div class="row" id="tray"></div></section>
+<section class="card"><h2>2. Запишите результат в таблицу</h2>
+<p>Когда весы уравновешены, сложите массы гирь и введите массу тела.</p>
+<div class="row"><label>m = <input id="mv" inputmode="decimal" autocomplete="off"> г</label><button class="pri" id="rec">Записать в таблицу</button></div>
+<div id="msg" class="fb"></div>
+<div class="tw"><table><thead><tr><th>Тело</th><th>Гири на правой чашке, г</th><th>Масса m, г</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="card" id="q" hidden><h2>3. Контрольные вопросы</h2>
+<div class="q">Какое тело самое тяжёлое? <select id="q1"><option value="">Выберите</option><option value="0">Яблоко</option><option value="1">Картофелина</option><option value="2">Лимон</option></select> <span class="fb" id="f1"></span></div>
+<div class="q">Выразите массу тела «<span id="n2"></span>» в килограммах: <input id="q2" inputmode="decimal" autocomplete="off"> кг <span class="fb" id="f2"></span></div>
+<div class="q">На сколько граммов самое тяжёлое тело тяжелее самого лёгкого? <input id="q3" inputmode="decimal" autocomplete="off"> г <span class="fb" id="f3"></span></div>
+<div class="q">Тело на левой чашке тяжелее гирь. Левая чашка… <select id="q4"><option value="">Выберите</option><option value="up">поднимется</option><option value="down">опустится</option><option value="same">останется на месте</option></select> <span class="fb" id="f4"></span></div>
+<button class="pri" id="fin">Получить оценку</button><div id="res" class="fb"></div></section>
+</main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const $=id=>document.getElementById(id);
+const B=[{n:"Яблоко",e:"🍎",m:0,lo:85,hi:160},{n:"Картофелина",e:"🥔",m:0,lo:60,hi:190},{n:"Лимон",e:"🍋",m:0,lo:40,hi:110}];
+const WG=[100,50,20,20,10,5,2,2,1].map((g,i)=>({id:i,g,on:false}));
+let cur=null,rec={};
+const num=s=>parseFloat(String(s).replace(",","."));
+const sumR=()=>WG.filter(w=>w.on).reduce((s,w)=>s+w.g,0);
+const wlist=()=>WG.filter(w=>w.on).map(w=>w.g).join(" + ");
+function draw(){
+  const b=cur===null?null:B[cur],r=sumR(),d=b?r-b.m:0;
+  const deg=d===0?0:Math.sign(d)*Math.min(10,2+Math.abs(d)*.25);
+  const a=deg*Math.PI/180,dx=200*Math.cos(a),dy=200*Math.sin(a);
+  $("beam").setAttribute("transform","rotate("+deg+" 300 90)");
+  $("pl").setAttribute("transform","translate("+(300-dx)+","+(90-dy)+")");
+  $("pr").setAttribute("transform","translate("+(300+dx)+","+(90+dy)+")");
+  $("body").textContent=b?b.e:"";
+  $("wts").innerHTML=WG.filter(w=>w.on).map((w,i)=>{const x=-46+(i%5)*19,y=85-Math.floor(i/5)*17;return '<g class="wg" data-id="'+w.id+'"><rect x="'+x+'" y="'+y+'" width="17" height="15" rx="3"/><text x="'+(x+8.5)+'" y="'+(y+11)+'">'+w.g+'</text></g>'}).join("");
+  $("tray").innerHTML=WG.filter(w=>!w.on).map(w=>'<button class="w" data-id="'+w.id+'" aria-label="Гиря '+w.g+' г">'+w.g+' г</button>').join("");
+  $("bodies").innerHTML=B.map((x,i)=>'<button data-i="'+i+'"'+(i===cur?' class="sel"':"")+'>'+x.e+" "+x.n+(rec[i]?" ✔":"")+"</button>").join("");
+  const st=$("st");
+  if(!b){st.textContent="Выберите тело, чтобы начать.";st.className="mut"}
+  else if(d===0){st.textContent="Весы уравновешены. Запишите массу тела.";st.className="ok"}
+  else if(d>0){st.textContent="Правая чашка тяжелее: уберите гирю или замените её на меньшую.";st.className="bad"}
+  else{st.textContent="Левая чашка с телом тяжелее: добавьте гирю.";st.className="bad"}
+}
+function tbl(){
+  const k=Object.keys(rec);
+  $("tb").innerHTML=k.length?k.map(i=>rowHtml(i)).join(""):'<tr><td colspan="3" class="mut">Пока нет записей. Взвесьте тело и запишите результат.</td></tr>';
+  const all=k.length===3;$("q").hidden=!all;if(all)onAll();
+}
+function say(t,c){const m=$("msg");m.textContent=t;m.className="fb "+(c||"")}
+$("bodies").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;cur=+t.dataset.i;WG.forEach(w=>w.on=false);say("");draw()});
+$("tray").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;WG[+t.dataset.id].on=true;draw()});
+$("wts").addEventListener("click",e=>{const t=e.target.closest(".wg");if(!t)return;WG[+t.dataset.id].on=false;draw()});
+
+let err={},done=false;
+const rowHtml=i=>"<tr><td>"+B[i].e+" "+B[i].n+"</td><td>"+rec[i].w+"</td><td>"+rec[i].m+"</td></tr>";
+function onAll(){$("n2").textContent=B[0].n+", "+B[0].m+" г"}
+function record(){
+  if(cur===null){say("Сначала выберите тело.","bad");return}
+  const b=B[cur];
+  if(sumR()!==b.m){err[cur]=1;say("Весы не уравновешены: добавьте или уберите гири.","bad");return}
+  if(num($("mv").value)!==b.m){err[cur]=1;say("Проверьте сумму: сложите массы всех гирь на правой чашке.","bad");return}
+  rec[cur]={w:wlist(),m:b.m};say("Записано: "+b.n+", "+b.m+" г.","ok");
+  $("mv").value="";tbl();draw();
+}
+function finish(){
+  if(done)return;const r=$("res"),nm=$("nm").value.trim();
+  if(!nm){r.textContent="Введите фамилию и имя в начале страницы.";r.className="fb bad";return}
+  if(["q1","q2","q3","q4"].some(i=>$(i).value.trim()==="")){r.textContent="Ответьте на все вопросы.";r.className="fb bad";return}
+  const ms=B.map(b=>b.m),mx=Math.max(...ms),mn=Math.min(...ms);
+  const ok=[$("q1").value===String(ms.indexOf(mx)),Math.abs(num($("q2").value)-B[0].m/1000)<1e-6,num($("q3").value)===mx-mn,$("q4").value==="down"];
+  ok.forEach((v,i)=>{const f=$("f"+(i+1));f.textContent=v?"✔ верно":"✘ неверно";f.className="fb "+(v?"ok":"bad")});
+  const p=[0,1,2].reduce((s,i)=>s+(err[i]?.5:1),0)+ok.filter(Boolean).length;
+  const g=p>=6?5:p>=5?4:p>=3.5?3:2;
+  done=true;
+  r.innerHTML='<div class="grade">'+g+'</div>'+nm+": "+String(p).replace(".",",")+" из 7 баллов. Покажите этот экран учителю.";r.className="fb";
+  document.querySelectorAll("button,input,select").forEach(e=>e.disabled=true);
+}
+$("rec").addEventListener("click",record);$("fin").addEventListener("click",finish);
+B.forEach(b=>b.m=R(b.lo,b.hi));tbl();draw();
+</script></body></html>
