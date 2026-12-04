@@ -9,16 +9,32 @@ import sys
 from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 FONT = "Times New Roman"
 
 
-def setup(doc, landscape):
+def boxed(doc, text, size):
+    """A bold paragraph with a border around it (for the lesson's key rule)."""
+    p = para(doc, text, bold=True, size=size, center=True)
+    ppr = p._p.get_or_add_pPr()
+    borders = OxmlElement("w:pBdr")
+    for side in ("top", "left", "bottom", "right"):
+        el = OxmlElement(f"w:{side}")
+        el.set(qn("w:val"), "single")
+        el.set(qn("w:sz"), "18")
+        el.set(qn("w:space"), "6")
+        el.set(qn("w:color"), "000000")
+        borders.append(el)
+    ppr.append(borders)
+
+
+def setup(doc, landscape, size=12):
     st = doc.styles["Normal"]
     st.font.name = FONT
-    st.font.size = Pt(12)
+    st.font.size = Pt(size)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
     for s in doc.sections:
         if landscape:
@@ -62,11 +78,14 @@ def main(src, out):
     with open(src, encoding="utf-8") as f:
         plan = json.load(f)
     sections = plan.get("sections", [])
-    wide = any(len(s.get("table", {}).get("columns", [])) > 5 for s in sections)
+    wide = plan.get("landscape") or any(
+        len(s.get("table", {}).get("columns", [])) > 5 for s in sections
+    )
+    size = plan.get("font_size", 12)
     doc = Document()
-    setup(doc, wide)
+    setup(doc, wide, size)
 
-    para(doc, plan.get("title", "План урока"), bold=True, size=16, center=True)
+    para(doc, plan.get("title", "План урока"), bold=True, size=size + 4, center=True)
     for key, value in plan.get("header", []):
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(1)
@@ -78,10 +97,12 @@ def main(src, out):
         if s.get("page_break"):
             doc.add_page_break()
         if s.get("heading"):
-            para(doc, s["heading"], bold=True, size=13)
+            para(doc, s["heading"], bold=True, size=size + 1)
         if s.get("text"):
             for line in str(s["text"]).split("\n"):
                 para(doc, line)
+        if s.get("highlight"):
+            boxed(doc, s["highlight"], size + 2)
         for b in s.get("bullets", []):
             doc.add_paragraph(str(b), style="List Bullet")
         if s.get("table"):
