@@ -4,6 +4,7 @@ Usage: python3 build_docx.py plan.json output.docx
 See SKILL.md for the JSON format.
 """
 import json
+import os
 import sys
 
 from docx import Document
@@ -44,33 +45,39 @@ def setup(doc, landscape, size=12):
         s.top_margin = s.bottom_margin = Cm(1.5)
 
 
-def para(doc, text, bold=False, size=None, center=False):
-    p = doc.add_paragraph()
+def runs(p, text, bold=False, size=None):
+    """Add text to a paragraph; parts wrapped in ^...^ become superscript (x^2^)."""
+    for i, part in enumerate(str(text).split("^")):
+        if not part:
+            continue
+        r = p.add_run(part)
+        r.bold = bold
+        if size:
+            r.font.size = Pt(size)
+        if i % 2 == 1:
+            r.font.superscript = True
+
+
+def para(doc, text, bold=False, size=None, center=False, style=None):
+    p = doc.add_paragraph(style=style)
     p.paragraph_format.space_after = Pt(3)
     if center:
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run(text)
-    r.bold = bold
-    if size:
-        r.font.size = Pt(size)
+    runs(p, text, bold, size)
     return p
 
 
-def table(doc, columns, rows):
+def table(doc, columns, rows, size=11):
     t = doc.add_table(rows=1, cols=len(columns))
     t.style = "Table Grid"
     for cell, h in zip(t.rows[0].cells, columns):
-        cell.text = ""
-        cell.paragraphs[0].add_run(str(h)).bold = True
+        runs(cell.paragraphs[0], h, bold=True, size=size)
     for row in rows:
         cells = t.add_row().cells
         for cell, v in zip(cells, row):
-            cell.text = str(v)
-    for row in t.rows:
-        for cell in row.cells:
-            for p in cell.paragraphs:
-                for r in p.runs:
-                    r.font.size = Pt(11)
+            for j, line in enumerate(str(v).split("\n")):
+                cp = cell.paragraphs[0] if j == 0 else cell.add_paragraph()
+                runs(cp, line, size=size)
     doc.add_paragraph()
 
 
@@ -89,24 +96,30 @@ def main(src, out):
     for key, value in plan.get("header", []):
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(1)
-        p.add_run(f"{key}: ").bold = True
-        p.add_run(str(value))
+        runs(p, f"{key}: ", bold=True)
+        runs(p, value)
     doc.add_paragraph()
 
     for s in sections:
         if s.get("page_break"):
             doc.add_page_break()
         if s.get("heading"):
-            para(doc, s["heading"], bold=True, size=size + 1)
+            para(doc, s["heading"], bold=True, size=s.get("heading_size", size + 1),
+                 center=s.get("center", False))
         if s.get("text"):
             for line in str(s["text"]).split("\n"):
-                para(doc, line)
+                para(doc, line, size=s.get("size"), center=s.get("center", False))
         if s.get("highlight"):
             boxed(doc, s["highlight"], size + 2)
         for b in s.get("bullets", []):
-            doc.add_paragraph(str(b), style="List Bullet")
+            para(doc, b, size=s.get("size", size), style="List Bullet")
+        if s.get("image"):
+            img = os.path.join(os.path.dirname(os.path.abspath(src)), s["image"])
+            doc.add_picture(img, width=Cm(s.get("image_width_cm", 12)))
+            doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
         if s.get("table"):
-            table(doc, s["table"]["columns"], s["table"].get("rows", []))
+            table(doc, s["table"]["columns"], s["table"].get("rows", []),
+                  s["table"].get("size", min(size, 11) if size <= 12 else size - 4))
 
     doc.save(out)
     print(out)
